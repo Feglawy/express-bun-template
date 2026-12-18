@@ -4,6 +4,9 @@
     "lib": [
       "ESNext"
     ],
+    "types": [
+      "bun-types"
+    ],
     "target": "ESNext",
     "module": "Preserve",
     "moduleDetection": "force",
@@ -42,6 +45,9 @@
       ],
       "@api/*": [
         "./src/api/*"
+      ],
+      "@root/*": [
+        "./src/*"
       ]
     }
   }
