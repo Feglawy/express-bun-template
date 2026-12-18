@@ -1,9 +1,16 @@
-import postgres from "postgres";
-import { drizzle } from "drizzle-orm/postgres-js";
-import * as schema from "@db/schema/index";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { config } from "@util/env";
+import { Pool } from "pg";
 
-const client = postgres(process.env.DATABASE_URL!);
+if (!config.db.url) {
+  throw new Error("DB_URL is required to connect to the database");
+}
 
-export const db = drizzle(client, { schema });
+const pool = new Pool({
+  connectionString: config.db.url,
+  max: 20,
+  idleTimeoutMillis: 30000, // Connection timeout
+  connectionTimeoutMillis: 2000,
+});
 
-export { client };
+export const db = drizzle({ client: pool });

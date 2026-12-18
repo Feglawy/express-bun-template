@@ -6,6 +6,7 @@ type ResponseParams<T> = {
   data?: T;
   message?: string;
   statusCode?: number;
+  error?: Error;
 };
 
 export function successResponse<T>({
@@ -28,12 +29,13 @@ export function errorResponse<T>({
   res,
   message,
   statusCode = 500,
+  error,
 }: ResponseParams<T>) {
   const response: ApiResponse = {
     success: false,
     message,
     status_code: statusCode,
-    data: null,
+    error: error,
   };
 
   return res.status(statusCode).json(response);

@@ -10,7 +10,11 @@ const onServerListen = () => {
   logger.info(`Server (${NODE_ENV}) running on port http://${HOST}:${PORT}`);
 };
 
-const server = app.listen(3000, onServerListen);
+const server = app.listen(
+  config.server.port,
+  config.server.host,
+  onServerListen,
+);
 
 const onCloseSignal = () => {
   logger.info("sigint received, shutting down");

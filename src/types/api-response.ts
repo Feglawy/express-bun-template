@@ -3,4 +3,5 @@ export interface ApiResponse<T = unknown> {
   message?: string;
   status_code: number;
   data?: T | null;
+  error?: Error | null;
 }

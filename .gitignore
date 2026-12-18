@@ -1,6 +1,10 @@
 .env
-.env.dev
-.env.test
+.env.*
+!.env.sample
+
+dist/*
+.DS_Store
+coverage
 
 node_modules
 *.log

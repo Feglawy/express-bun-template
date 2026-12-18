@@ -5,14 +5,14 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "@util/env";
 import cookieParser from "cookie-parser";
-import { health_router } from "@api/health/router";
+import { health_router } from "@api/health/health.router";
 
 export const app: Express = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-app.use(cors({ origin: config.server.cors, credentials: true }));
+app.use(cors({ origin: config.server.cors }));
 app.use(helmet());
 
 app.use(morgan("short"));

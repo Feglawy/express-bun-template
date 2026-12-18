@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { logger } from "./logger";
 
 const env_schema = z.object({
   // Server
@@ -9,7 +10,11 @@ const env_schema = z.object({
 
   PORT: z.coerce.number().int().positive().default(3000),
 
-  CORS_ORIGIN: z.string().default("*"),
+  CORS_ORIGIN: z
+    .string()
+    .min(1)
+    .transform((value) => value.split(",").map((origin) => origin.trim()))
+    .pipe(z.array(z.union([z.literal("*"), z.string().url()])).min(1)),
 
   // Database
   DB_URL: z.string().url().optional(),
@@ -31,8 +36,8 @@ const env_schema = z.object({
 const parsed = env_schema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error("Invalid environment variables:");
-  console.error(z.treeifyError(parsed.error));
+  logger.fatal("Invalid environment variables:");
+  logger.fatal(z.treeifyError(parsed.error));
   process.exit(1);
 }
 
