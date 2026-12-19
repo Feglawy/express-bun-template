@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { config } from "@util/env";
 import cookieParser from "cookie-parser";
 import { health_router } from "@api/health/health.router";
+import { not_found } from "@middleware/404-error.middleware";
 
 export const app: Express = express();
 
@@ -21,4 +22,5 @@ app.use(morgan("short"));
 app.use("/health", health_router);
 
 // error handler last
+app.use(not_found);
 app.use(errorHandler);

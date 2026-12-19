@@ -18,23 +18,44 @@ const server = app.listen(
   onServerListen,
 );
 
-const shutdown = async (signal: string) => {
+let isShuttingDown = false;
+
+const cleanupResources = async () => {
+  try {
+    closeCacheClient();
+    await closeDatabase();
+
+    logger.info("Shutdown completed");
+    process.exit(process.exitCode ?? 0);
+  } catch (error) {
+    logger.error(error, "Error during shutdown");
+    process.exit(1);
+  }
+};
+
+const shutdown = (signal: string) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
   logger.info(`${signal} received. Shutting down...`);
 
-  server.close(async (error) => {
-    if (error) {
+  if (!server.listening) {
+    void cleanupResources();
+    return;
+  }
+
+  server.closeIdleConnections?.();
+
+  server.close((error) => {
+    if (
+      error &&
+      (error as NodeJS.ErrnoException).code !== "ERR_SERVER_NOT_RUNNING"
+    ) {
       logger.error(error, "Error closing HTTP server");
       process.exitCode = 1;
     }
 
-    try {
-      await closeDatabase();
-      closeCacheClient();
-      logger.info("Shutdown completed");
-    } catch (error) {
-      logger.error(error, "Error during shutdown");
-      process.exitCode = 1;
-    }
+    void cleanupResources();
   });
 };
 

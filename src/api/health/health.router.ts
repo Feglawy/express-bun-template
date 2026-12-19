@@ -8,9 +8,9 @@ import {
   create_health_service,
   type HealthServiceType,
 } from "./health.service";
-import { db } from "@db/index";
+import { getDatabase } from "@db/index";
 
-const service: HealthServiceType = create_health_service(db);
+const service: HealthServiceType = create_health_service(getDatabase());
 const controller: HealthControllerType = create_health_controller(service);
 
 export const health_router: Router = express.Router();
