@@ -1,28 +1,35 @@
 import type { ErrorRequestHandler } from "express";
-import { AppError } from "../../lib/app.error";
+import { AppError, BadRequestError } from "../../lib/app.error";
 import { logger } from "@util/logger";
 import { errorResponse } from "@lib/response";
 import { StatusCodes } from "http-status-codes";
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
-  if (err instanceof AppError) {
-    if (err.isOperational == false) {
-      logger.fatal(
-        `Non operational error occured.\nerror message: ${err.message}\nerror cause: ${err.cause}`,
-      );
-    }
-    return errorResponse({
-      res,
-      message: err.message,
-      statusCode: err.statusCode,
-      error: err,
-    });
+export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
+  if (err.isOperational === false) {
+    logger.fatal(
+      `Non operational error occured.\nerror message: ${err.message}\nerror cause: ${err.cause}`,
+    );
   }
 
-  logger.error(err);
+  const statusCode =
+    err instanceof AppError
+      ? err.statusCode
+      : StatusCodes.INTERNAL_SERVER_ERROR;
+
+  const message =
+    err instanceof AppError ? err.message : "Internal Server Error";
+
+  logger.error(
+    { err, method: req.method, url: req.originalUrl },
+    "Request failed",
+  );
+
+  const details = err instanceof BadRequestError ? err.details : undefined;
+
   return errorResponse({
     res,
-    message: "Internal server error",
-    statusCode: StatusCodes.INTERNAL_SERVER_ERROR,
+    message: message,
+    statusCode: statusCode,
+    ...(details !== undefined && { details }),
   });
 };

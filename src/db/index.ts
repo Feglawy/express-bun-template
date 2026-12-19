@@ -1,16 +1,32 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { config } from "@util/env";
 import { Pool } from "pg";
+import { AppError } from "@lib/app.error";
 
-if (!config.db.url) {
-  throw new Error("DB_URL is required to connect to the database");
-}
+let pool: InstanceType<typeof Pool> | null = null;
+let db: ReturnType<typeof drizzle> | null = null;
 
-const pool = new Pool({
-  connectionString: config.db.url,
-  max: 20,
-  idleTimeoutMillis: 30000, // Connection timeout
-  connectionTimeoutMillis: 2000,
-});
+export const getDatabase = () => {
+  if (!config.db.url) {
+    throw new AppError("Database is not configured", 500, false);
+  }
 
-export const db = drizzle({ client: pool });
+  if (!pool) {
+    pool = new Pool({
+      connectionString: config.db.url,
+    });
+
+    db = drizzle({ client: pool });
+  }
+
+  return db!;
+};
+
+export const closeDatabase = async () => {
+  if (!pool) return;
+
+  await pool.end();
+
+  pool = null;
+  db = null;
+};

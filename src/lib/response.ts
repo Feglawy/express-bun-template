@@ -1,12 +1,19 @@
 import type { Response } from "express";
-import type { ApiResponse } from "../types/api-response";
+
+interface ApiResponse<T = unknown> {
+  success: boolean;
+  message?: string;
+  status_code: number;
+  data?: T | null;
+  error?: Error | null;
+}
 
 type ResponseParams<T> = {
   res: Response;
   data?: T;
   message?: string;
   statusCode?: number;
-  error?: Error;
+  details?: unknown;
 };
 
 export function successResponse<T>({
@@ -25,17 +32,17 @@ export function successResponse<T>({
   return res.status(statusCode).json(response);
 }
 
-export function errorResponse<T>({
+export function errorResponse({
   res,
   message,
   statusCode = 500,
-  error,
-}: ResponseParams<T>) {
+  details,
+}: ResponseParams<never>) {
   const response: ApiResponse = {
     success: false,
     message,
     status_code: statusCode,
-    error: error,
+    ...(details !== undefined && { details }),
   };
 
   return res.status(statusCode).json(response);

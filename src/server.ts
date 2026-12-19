@@ -1,6 +1,8 @@
 import { app } from "./app";
 import { config } from "@util/env";
 import { logger } from "@util/logger";
+import { closeDatabase } from "./db";
+import { closeCacheClient } from "@lib/redis";
 
 const onServerListen = () => {
   const NODE_ENV = config.server.env;
@@ -16,14 +18,25 @@ const server = app.listen(
   onServerListen,
 );
 
-const onCloseSignal = () => {
-  logger.info("sigint received, shutting down");
-  server.close(() => {
-    logger.info("server closed");
-    process.exit();
+const shutdown = async (signal: string) => {
+  logger.info(`${signal} received. Shutting down...`);
+
+  server.close(async (error) => {
+    if (error) {
+      logger.error(error, "Error closing HTTP server");
+      process.exitCode = 1;
+    }
+
+    try {
+      await closeDatabase();
+      closeCacheClient();
+      logger.info("Shutdown completed");
+    } catch (error) {
+      logger.error(error, "Error during shutdown");
+      process.exitCode = 1;
+    }
   });
-  setTimeout(() => process.exit(1), 10000).unref(); // Force shutdown after 10s
 };
 
-process.on("SIGINT", onCloseSignal);
-process.on("SIGTERM", onCloseSignal);
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

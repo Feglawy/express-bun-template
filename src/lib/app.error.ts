@@ -37,7 +37,10 @@ export class UnauthorizedError extends AppError {
 }
 
 export class BadRequestError extends AppError {
-  constructor(public override message: string) {
+  constructor(
+    public override message: string,
+    public readonly details?: unknown,
+  ) {
     super(message, StatusCodes.BAD_REQUEST, true);
   }
 }

@@ -5,14 +5,18 @@ const env_schema = z.object({
   // Server
   ENV: z.enum(["development", "testing", "production"]).default("development"),
 
-  HOST: z.string().default("localhost"),
+  HOST: z.string().default("0.0.0.0"),
 
   PORT: z.coerce.number().int().positive().default(3000),
 
   CORS_ORIGIN: z
     .string()
-    .min(1)
-    .transform((value) => value.split(",").map((origin) => origin.trim()))
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
     .pipe(z.array(z.union([z.literal("*"), z.string().url()])).min(1)),
 
   // Database
