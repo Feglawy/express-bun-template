@@ -1,25 +1,30 @@
 import { BadRequestError } from "@lib/app.error";
 import type { RequestHandler } from "express";
-import type { ZodType } from "zod";
+import type { z } from "zod";
 
-export const validate = (schema: ZodType): RequestHandler => {
-  return (req, _res, next) => {
-    const result = schema.safeParse({
-      body: req.body,
-      query: req.query,
-      params: req.params,
-    });
+type ValidationTarget = "body" | "query" | "params";
 
-    if (!result.success) {
-      return next(
-        new BadRequestError("Validation failed", result.error.issues),
-      );
+export const validate =
+  (schema: z.ZodType, target: ValidationTarget = "body"): RequestHandler =>
+  async (req, _res, next) => {
+    try {
+      const result = await schema.safeParseAsync(req[target]);
+
+      if (!result.success) {
+        return next(
+          new BadRequestError("Validation failed", result.error.issues),
+        );
+      }
+
+      Object.defineProperty(req, target, {
+        configurable: true,
+        enumerable: true,
+        writable: true,
+        value: result.data,
+      });
+
+      next();
+    } catch (err) {
+      next(err);
     }
-
-    req.body = result.data.body;
-    req.query = result.data.query;
-    req.params = result.data.params;
-
-    next();
   };
-};
