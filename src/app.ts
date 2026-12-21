@@ -5,8 +5,9 @@ import cors from "cors";
 import helmet from "helmet";
 import { config } from "@util/env";
 import cookieParser from "cookie-parser";
-import { health_router } from "@api/health/health.router";
+import { get_health_router } from "@api/health/health.router";
 import { not_found } from "@middleware/404-error.middleware";
+import { getDatabase } from "@db/index";
 
 export const app: Express = express();
 
@@ -19,7 +20,7 @@ app.use(helmet());
 app.use(morgan("short"));
 
 // routes
-app.use("/health", health_router);
+app.use("/health", get_health_router(getDatabase()));
 
 // error handler last
 app.use(not_found);
