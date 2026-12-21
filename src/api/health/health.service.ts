@@ -3,9 +3,15 @@ import { sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { StatusCodes } from "http-status-codes";
 
-export function create_health_service(db: NodePgDatabase) {
+export function create_health_service(db?: NodePgDatabase) {
   return {
     async check_db() {
+      if (!db) {
+        throw new AppError(
+          "Database is not configured",
+          StatusCodes.SERVICE_UNAVAILABLE,
+        );
+      }
       try {
         await db.execute(sql`SELECT 1`);
       } catch (error) {

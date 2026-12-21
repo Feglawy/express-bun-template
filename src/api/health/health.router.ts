@@ -10,7 +10,7 @@ import {
 } from "./health.service";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
-export function get_health_router(db: NodePgDatabase) {
+export function get_health_router(db?: NodePgDatabase) {
   const health_router: Router = express.Router();
 
   const service: HealthServiceType = create_health_service(db);

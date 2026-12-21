@@ -20,7 +20,7 @@ app.use(helmet());
 app.use(morgan("short"));
 
 // routes
-app.use("/health", get_health_router(getDatabase()));
+app.use("/health", get_health_router(config.db.url ? getDatabase() : undefined));
 
 // error handler last
 app.use(not_found);

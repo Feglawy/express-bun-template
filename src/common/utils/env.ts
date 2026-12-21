@@ -22,16 +22,6 @@ const env_schema = z.object({
   // Database
   DB_URL: z.string().url().optional(),
 
-  DB_HOST: z.string().default("localhost"),
-
-  DB_PORT: z.coerce.number().int().positive().default(5432),
-
-  DB_USER: z.string().default("postgres"),
-
-  DB_PASSWORD: z.string().default(""),
-
-  DB_NAME: z.string().default(""),
-
   // Cache (Redis)
   CACHE_URL: z.string().url().default("redis://localhost:6379"),
 });
@@ -54,11 +44,6 @@ export const config = {
 
   db: {
     url: parsed.data.DB_URL,
-    host: parsed.data.DB_HOST,
-    port: parsed.data.DB_PORT,
-    user: parsed.data.DB_USER,
-    password: parsed.data.DB_PASSWORD,
-    name: parsed.data.DB_NAME,
   },
 
   cache: {
